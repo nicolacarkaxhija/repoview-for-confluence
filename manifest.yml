@@ -1,0 +1,197 @@
+app:
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-YOUR-APP-ID
+  runtime:
+    name: nodejs22.x
+
+remotes:
+  - key: github-api
+    baseUrl: https://api.github.com
+    operations:
+      - fetch
+  - key: github-auth
+    baseUrl: https://github.com
+    operations:
+      - fetch
+  - key: gitlab-api
+    baseUrl: https://gitlab.com
+    operations:
+      - fetch
+  - key: gitlab-auth
+    baseUrl: https://gitlab.com
+    operations:
+      - fetch
+  - key: bitbucket-api
+    baseUrl: https://api.bitbucket.org
+    operations:
+      - fetch
+  - key: bitbucket-auth
+    baseUrl: https://bitbucket.org
+    operations:
+      - fetch
+
+providers:
+  auth:
+    - key: github-oauth2
+      name: GitHub
+      type: oauth2
+      clientId: ${{GITHUB_CLIENT_ID}}
+      scopes:
+        - repo
+      remotes:
+        - github-api
+      bearerMethod: authorization-header
+      # GitHub OAuth tokens do not expire — no refreshToken action needed
+      actions:
+        authorization:
+          remote: github-auth
+          path: /login/oauth/authorize
+        exchange:
+          remote: github-auth
+          path: /login/oauth/access_token
+          resolvers:
+            accessToken: access_token
+        retrieveProfile:
+          remote: github-api
+          path: /user
+          resolvers:
+            id: id
+            displayName: login
+            avatarUrl: avatar_url
+
+    - key: gitlab-oauth2
+      name: GitLab
+      type: oauth2
+      clientId: ${{GITLAB_CLIENT_ID}}
+      scopes:
+        - read_repository
+      remotes:
+        - gitlab-api
+      bearerMethod: authorization-header
+      actions:
+        authorization:
+          remote: gitlab-auth
+          path: /oauth/authorize
+        exchange:
+          remote: gitlab-auth
+          path: /oauth/token
+          resolvers:
+            accessToken: access_token
+            accessTokenExpires: expires_in
+            refreshToken: refresh_token
+        refreshToken:
+          remote: gitlab-auth
+          path: /oauth/token
+          resolvers:
+            accessToken: access_token
+            accessTokenExpires: expires_in
+            refreshToken: refresh_token
+        retrieveProfile:
+          remote: gitlab-api
+          path: /api/v4/user
+          resolvers:
+            id: id
+            displayName: username
+            avatarUrl: avatar_url
+
+    - key: bitbucket-oauth2
+      name: Bitbucket
+      type: oauth2
+      clientId: ${{BITBUCKET_CLIENT_ID}}
+      scopes:
+        - repository
+      remotes:
+        - bitbucket-api
+      bearerMethod: authorization-header
+      actions:
+        authorization:
+          remote: bitbucket-auth
+          path: /site/oauth2/authorize
+        exchange:
+          remote: bitbucket-auth
+          path: /site/oauth2/access_token
+          resolvers:
+            accessToken: access_token
+            accessTokenExpires: expires_in
+            refreshToken: refresh_token
+        refreshToken:
+          remote: bitbucket-auth
+          path: /site/oauth2/access_token
+          resolvers:
+            accessToken: access_token
+            accessTokenExpires: expires_in
+            refreshToken: refresh_token
+        retrieveProfile:
+          remote: bitbucket-api
+          path: /2.0/user
+          resolvers:
+            id: account_id
+            displayName: display_name
+
+modules:
+  macro:
+    - key: repoview-schema-macro
+      resource: schema-view
+      render: native
+      resolver:
+        function: schema-resolver
+      config:
+        resource: schema-config
+        render: native
+        title: Configure Schema Viewer
+        viewportSize: medium
+        openOnInsert: true
+      title: 'RepoView — Schema Viewer'
+      description: >
+        Renders a JSON or YAML schema file from GitHub, GitLab, or Bitbucket
+        with syntax highlighting and parse validation.
+      layout: block
+      categories:
+        - development
+
+    - key: repoview-markdown-macro
+      resource: markdown-view
+      render: native
+      resolver:
+        function: markdown-resolver
+      config:
+        resource: markdown-config
+        render: native
+        title: Configure Markdown Viewer
+        viewportSize: medium
+        openOnInsert: true
+      title: 'RepoView — Markdown Viewer'
+      description: >
+        Renders a Markdown file with YAML frontmatter metadata from
+        GitHub, GitLab, or Bitbucket.
+      layout: block
+      categories:
+        - development
+
+  function:
+    - key: schema-resolver
+      handler: src/resolvers/schemaResolver.handler
+    - key: markdown-resolver
+      handler: src/resolvers/markdownResolver.handler
+
+resources:
+  - key: schema-view
+    path: src/frontend/schema/index.tsx
+  - key: schema-config
+    path: src/frontend/schema/SchemaConfig.tsx
+  - key: markdown-view
+    path: src/frontend/markdown/index.tsx
+  - key: markdown-config
+    path: src/frontend/markdown/MarkdownConfig.tsx
+
+permissions:
+  scopes:
+    - read:confluence-content.summary
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - 'https://api.github.com'
+        - 'https://github.com'
+        - 'https://gitlab.com'
+        - 'https://api.bitbucket.org'
+        - 'https://bitbucket.org'
