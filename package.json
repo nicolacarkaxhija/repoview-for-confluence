@@ -1,0 +1,58 @@
+{
+  "name": "repoview-for-confluence",
+  "version": "0.1.0",
+  "description": "Render files from private GitHub, GitLab, and Bitbucket repositories inline on Confluence pages.",
+  "private": true,
+  "scripts": {
+    "build": "forge build",
+    "deploy:dev": "forge deploy --environment development",
+    "deploy:prod": "forge deploy --environment production",
+    "tunnel": "forge tunnel",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts,.tsx --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@forge/api": "^7.1.2",
+    "@forge/kvs": "^1.6.0",
+    "@forge/react": "^11.14.0",
+    "@forge/resolver": "^1.7.1",
+    "js-yaml": "^4.1.1",
+    "marked": "^17.0.0"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.0",
+    "@commitlint/cli": "^19.0.0",
+    "@commitlint/config-conventional": "^19.0.0",
+    "@types/jest": "^29.0.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.0.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-react": "^7.0.0",
+    "eslint-plugin-react-hooks": "^4.0.0",
+    "husky": "^9.0.0",
+    "jest": "^29.0.0",
+    "lint-staged": "^15.0.0",
+    "prettier": "^3.0.0",
+    "ts-jest": "^29.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  }
+}
