@@ -31,6 +31,12 @@ module.exports = {
         '@typescript-eslint/no-misused-promises': 'error',
       },
     },
+    {
+      files: ['src/__tests__/**/*.{ts,tsx}'],
+      rules: {
+        '@typescript-eslint/unbound-method': 'off',
+      },
+    },
   ],
   ignorePatterns: ['dist/', 'node_modules/', '*.cjs'],
 };
