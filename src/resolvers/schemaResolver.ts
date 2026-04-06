@@ -66,7 +66,7 @@ resolver.define('fetchSchema', async ({ context }) => {
     content,
     fileType,
     isValid,
-    parseError,
+    ...(parseError !== undefined && { parseError }),
     filePath,
     branch,
     source,

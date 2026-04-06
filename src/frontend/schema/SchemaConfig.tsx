@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { Form, TextField, Select, Button, Stack, Text, useConfig } from '@forge/react';
+import { Form, Textfield, Select, Label, Button, Stack, Text, useConfig } from '@forge/react';
 import type { MacroConfig, ProviderSource } from '../../types';
 
 const SOURCE_OPTIONS = [
@@ -28,42 +28,46 @@ export default function SchemaConfig() {
   return (
     <Form onSubmit={() => undefined}>
       <Stack space="space.200">
+        <Label labelFor="source">Source</Label>
         <Select
-          label="Source"
           name="source"
+          inputId="source"
           options={SOURCE_OPTIONS}
           defaultValue={SOURCE_OPTIONS.find((o) => o.value === source)}
           onChange={(opt: { value: string } | null) => {
             if (opt) setSource(opt.value as ProviderSource);
           }}
         />
-        <TextField
-          label={ownerLabel(source)}
+        <Label labelFor="owner">{ownerLabel(source)}</Label>
+        <Textfield
+          id="owner"
           name="owner"
           defaultValue={saved.owner ?? ''}
           placeholder={source === 'bitbucket' ? 'my-workspace' : 'my-org'}
           isRequired
         />
-        <TextField
-          label="Repository"
+        <Label labelFor="repo">Repository</Label>
+        <Textfield
+          id="repo"
           name="repo"
           defaultValue={saved.repo ?? ''}
           placeholder="my-repository"
           isRequired
         />
-        <TextField
-          label="Branch"
+        <Label labelFor="branch">Branch</Label>
+        <Textfield
+          id="branch"
           name="branch"
           defaultValue={saved.branch ?? 'main'}
           placeholder="main"
           isRequired
         />
-        <TextField
-          label="File Path"
+        <Label labelFor="filePath">File Path</Label>
+        <Textfield
+          id="filePath"
           name="filePath"
           defaultValue={saved.filePath ?? ''}
           placeholder="schemas/user-service.json"
-          description="Path from the repository root. Supported extensions: .json, .yaml, .yml"
           isRequired
         />
         <Text size="small" color="color.text.subtlest">

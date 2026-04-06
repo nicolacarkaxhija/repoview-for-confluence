@@ -1,5 +1,5 @@
 import React from '@forge/react';
-import { SectionMessage, Text, Button, Stack } from '@forge/react';
+import { SectionMessage, Text, LoadingButton, Stack } from '@forge/react';
 import type { ProviderSource } from '../types';
 
 const PROVIDER_LABELS: Record<ProviderSource, string> = {
@@ -30,9 +30,9 @@ export function AuthGate({ provider, onConnect, isConnecting = false }: AuthGate
     <SectionMessage appearance="warning" title={`${label} not connected`}>
       <Stack space="space.100">
         <Text>Connect your {label} account to view this content.</Text>
-        <Button appearance="primary" onClick={onConnect} isLoading={isConnecting}>
+        <LoadingButton appearance="primary" onClick={onConnect} isLoading={isConnecting}>
           Connect {label}
-        </Button>
+        </LoadingButton>
       </Stack>
     </SectionMessage>
   );

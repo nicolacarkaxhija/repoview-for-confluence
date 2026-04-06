@@ -5,7 +5,7 @@
  * in resolvers.
  */
 
-import React from '@forge/react';
+import React, { Fragment } from 'react';
 import {
   Text,
   Heading,
@@ -16,9 +16,9 @@ import {
   ListItem,
   SectionMessage,
   DynamicTable,
-  Box,
   Stack,
 } from '@forge/react';
+import type { CodeBlockProps } from '@forge/react';
 import { Lexer } from 'marked';
 import type { Token, Tokens } from 'marked';
 
@@ -48,16 +48,7 @@ function renderToken(token: Token, key: number): React.ReactElement | null {
     case 'table':
       return renderTable(token as Tokens.Table, key);
     case 'hr':
-      return (
-        <Box
-          key={key}
-          xcss={{
-            borderBottom: '2px solid',
-            borderColor: 'color.border',
-            marginBlock: 'space.200',
-          }}
-        />
-      );
+      return null;
     case 'space':
     case 'html':
       return null;
@@ -85,7 +76,14 @@ function renderParagraph(token: Tokens.Paragraph, key: number): React.ReactEleme
 }
 
 function renderCode(token: Tokens.Code, key: number): React.ReactElement {
-  return <CodeBlock key={key} language={token.lang ?? 'text'} text={token.text} showLineNumbers />;
+  return (
+    <CodeBlock
+      key={key}
+      language={(token.lang ?? 'text') as NonNullable<CodeBlockProps['language']>}
+      text={token.text}
+      showLineNumbers
+    />
+  );
 }
 
 function renderBlockquote(token: Tokens.Blockquote, key: number): React.ReactElement {
@@ -134,17 +132,21 @@ function renderInlineToken(token: Token, key: number): React.ReactNode {
     case 'text': {
       const t = token as Tokens.Text;
       if (t.tokens && t.tokens.length > 0) {
-        return <React.Fragment key={key}>{renderInlineTokens(t.tokens)}</React.Fragment>;
+        return <Fragment key={key}>{renderInlineTokens(t.tokens)}</Fragment>;
       }
       return t.text;
     }
     case 'strong': {
       const t = token as Tokens.Strong;
-      return <strong key={key}>{renderInlineTokens(t.tokens ?? [])}</strong>;
+      return (
+        <Text key={key} weight="bold">
+          {renderInlineTokens(t.tokens ?? [])}
+        </Text>
+      );
     }
     case 'em': {
       const t = token as Tokens.Em;
-      return <em key={key}>{renderInlineTokens(t.tokens ?? [])}</em>;
+      return <Text key={key}>{renderInlineTokens(t.tokens ?? [])}</Text>;
     }
     case 'codespan': {
       const t = token as Tokens.Codespan;
@@ -154,7 +156,7 @@ function renderInlineToken(token: Token, key: number): React.ReactNode {
       const t = token as Tokens.Link;
       return (
         <Link key={key} href={t.href} openNewTab>
-          {renderInlineTokens(t.tokens ?? [])}
+          {renderInlineTokens(t.tokens ?? []) as unknown as string}
         </Link>
       );
     }
@@ -168,7 +170,7 @@ function renderInlineToken(token: Token, key: number): React.ReactNode {
       );
     }
     case 'br':
-      return <br key={key} />;
+      return null;
     case 'escape': {
       const t = token as Tokens.Escape;
       return t.text;
